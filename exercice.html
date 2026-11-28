@@ -1,0 +1,252 @@
+Exercice 1:
+
+<activity_login.xml>
+    <?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="25dp"
+    android:gravity="center">
+    <EditText
+        android:id="@+id/edtLogin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter your username"/>
+    <EditText
+        android:id="@+id/edtPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter your password"
+        android:inputType="textPassword"/>
+    <Button
+        android:id="@+id/btnLogin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Login"/>
+</LinearLayout>
+</activity_login.xml>
+
+
+
+<loginActivity.kt>
+    package com.example.monprojet
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+class LoginActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_login)
+        val login = findViewById<EditText>(R.id.edtLogin)
+        val password = findViewById<EditText>(R.id.edtPassword)
+        val btnLogin = findViewById<Button>(R.id.btnLogin)
+        btnLogin.setOnClickListener {
+            if (login.text.isNotEmpty() &&
+                password.text.isNotEmpty()) {
+                val intent = Intent(
+                    this,
+                    AjouterProduitActivity::class.java
+                )
+                startActivity(intent)
+            } else {
+                Toast.makeText(
+                    this,
+                    "Remplir les champs",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+}
+</loginActivity.kt>
+
+
+<activity_ajouter_produit.xml>
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="25dp">
+    <EditText
+        android:id="@+id/edtTitre"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Titre du produit"/>
+    <EditText
+        android:id="@+id/edtPrix"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Prix"
+        android:inputType="numberDecimal"/>
+    <EditText
+        android:id="@+id/edtImage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Image (URL ou chemin)"/>
+    <Button
+        android:id="@+id/btnCreate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Create"/>
+    <Button
+        android:id="@+id/btnCancel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cancel"/>
+</LinearLayout>
+</activity_ajouter_produit.xml>
+
+
+<ajouterProduitActivity.kt>
+package com.example.monprojet
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+class AjouterProduitActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_ajouter_produit)
+        val titre = findViewById<EditText>(R.id.edtTitre)
+        val prix = findViewById<EditText>(R.id.edtPrix)
+        val image = findViewById<EditText>(R.id.edtImage)
+        val create = findViewById<Button>(R.id.btnCreate)
+        val cancel = findViewById<Button>(R.id.btnCancel)
+        create.setOnClickListener {
+            val t = titre.text.toString()
+            val p = prix.text.toString().toDoubleOrNull()
+            val img = image.text.toString()
+            if (t.isNotEmpty() && p != null && img.isNotEmpty()) {
+                val produit = Product(
+                    numero = 1,
+                    libelle = t,
+                    poids = 0.0,
+                    prix = p,
+                    image = img
+                )
+                Toast.makeText(
+                    this,
+                    "Produit créé : ${produit.libelle}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Veuillez remplir les champs",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+        cancel.setOnClickListener {
+            finish()
+        }
+    }
+}
+</ajouterProduitActivity.kt>
+
+<androidmanifest.xml>
+<application>
+    <activity
+        android:name=".AjouterProduitActivity"
+        android:exported="false" />
+    <activity
+        android:name=".LoginActivity"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity>
+</application>
+</androidmanifest.xml>
+val intent = Intent(this, AjouterProduitActivity::class.java)
+startActivity(intent)
+
+
+Exercice 2:
+package com.example.monprojet
+open class Product(
+    val numero: Int,
+    val libelle: String,
+    val poids: Double,
+    val prix: Double,
+    val image: String? = null
+) {
+    open fun afficher() {
+        println("Numero : $numero")
+        println("Libelle : $libelle")
+        println("Poids : $poids")
+        println("Prix : $prix")
+    }
+    fun getPrice(): Double {
+        return prix
+    }
+}
+val p1 = Product(1, "Telephone", 0.5, 2500.0)
+p1.afficher()
+println(p1.getPrice())
+package com.example.monprojet
+class Telephone(
+    numero: Int,
+    libelle: String,
+    poids: Double,
+    prix: Double,
+    tailleEcran: Double,
+    osVersion: String
+) : Product(numero, libelle, poids, prix) {
+    val tailleEcran = tailleEcran
+    val osVersion = osVersion
+    override fun afficher() {
+        super.afficher()
+        println("Taille ecran : $tailleEcran")
+        println("Version OS : $osVersion")
+    }    
+    fun estNouveau(): Boolean {
+        val version = osVersion
+            .substringAfter("Android")
+            .trim()
+            .split(".")[0]
+            .toIntOrNull() ?: 0
+        return version >= 14
+    }
+}
+
+package com.example.monprojet
+fun main() {
+    val produits = ArrayList<Product>()
+    val p1 = Product(1, "Ordinateur", 2.0, 500.0)
+    val p2 = Product(2, "Souris", 0.2, 50.0)
+    val p3 = Telephone(
+        3,
+        "Samsung",
+        0.5,
+        300.0,
+        6.5,
+        "Android 14"
+    )
+    produits.add(p1)
+    produits.add(p2)
+    produits.add(p3)
+    for (p in produits) {
+        p.afficher()
+        println("")
+    }
+    val resultat = produits.find {
+        it.getPrice() > 100.0
+    }
+    if (resultat != null) {
+        println("Produit trouve : ${resultat.libelle}")
+        println("Prix : ${resultat.getPrice()}")
+    } else {
+        println("Aucun produit trouve")
+    }
+    println("Telephone nouveau : ${p3.estNouveau()}")
+}
